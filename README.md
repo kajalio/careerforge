@@ -86,3 +86,15 @@ mvn spring-boot:run
 5. Use an external object store or encrypted volume for uploaded resume files.
 6. Configure scheduled backups for PostgreSQL.
 7. Run CI and inspect all health checks before deployment.
+
+## Deploy with Render
+
+The repository includes [render.yaml](/workspaces/careerforge/render.yaml) for Blueprint deployment.
+
+1. In Render, select **New → Blueprint**.
+2. Connect `kajalio/careerforge`.
+3. Apply the blueprint. It creates PostgreSQL, a Docker backend service, and a static frontend service.
+4. Set `CAREERFORGE_ALLOWED_ORIGINS` on the backend to the exact frontend URL.
+5. Set `VITE_API_URL` on the frontend to the exact backend URL, including `https://`.
+6. Redeploy both services.
+7. Open `https://<backend-url>/actuator/health`, then open the frontend.

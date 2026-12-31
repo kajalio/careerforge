@@ -1,0 +1,54 @@
+databases:
+  - name: careerforge-db
+    databaseName: careerforge
+    user: careerforge
+    plan: free
+
+services:
+  - type: web
+    name: careerforge-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: DB_HOST
+        fromDatabase:
+          name: careerforge-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: careerforge-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: careerforge-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: careerforge-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: careerforge-db
+          property: password
+      - key: CAREERFORGE_JWT_SECRET
+        generateValue: true
+      - key: CAREERFORGE_ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: careerforge-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
